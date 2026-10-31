@@ -17,10 +17,10 @@ import (
 )
 
 func main() {
-	slog.SetDefault(logger.New())
+	slog.SetDefault(logger.New(slog.LevelInfo))
 
 	if err := run(); err != nil {
-		slog.Error(err.Error())
+		slog.Error("server failed", "error", err)
 		os.Exit(1)
 	}
 }
@@ -34,8 +34,12 @@ func run() error {
 		return err
 	}
 
+	slog.SetDefault(logger.New(env.LOG_LEVEL))
+	slog.Debug("configuration loaded", "server_addr", env.SERVER_PORT, "log_level", env.LOG_LEVEL.String())
+
 	srv := &http.Server{
 		Handler:           server.New().Handler(),
+		ErrorLog:          slog.NewLogLogger(slog.Default().Handler(), slog.LevelError),
 		ReadHeaderTimeout: 5 * time.Second,
 		ReadTimeout:       10 * time.Second,
 		WriteTimeout:      15 * time.Second,
@@ -67,9 +71,10 @@ func run() error {
 	shutdownCtx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 	defer cancel()
 
-	slog.Info("Gracefully shutting down the server")
+	slog.Info("shutting down server")
 	if err := srv.Shutdown(shutdownCtx); err != nil {
 		return err
 	}
+	slog.Info("server stopped")
 	return nil
 }

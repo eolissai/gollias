@@ -2,6 +2,7 @@ package environment
 
 import (
 	"fmt"
+	"log/slog"
 	"os"
 	"strconv"
 	"strings"
@@ -16,8 +17,8 @@ func envOrDefault(key, fallback string) string {
 }
 
 func normalizeServerPort(port string) (string, error) {
-	if value, err := strconv.Atoi(strings.TrimPrefix(port, ":")); err != nil {
-		return "", fmt.Errorf("Invalid port value: %v", value)
+	if _, err := strconv.Atoi(strings.TrimPrefix(port, ":")); err != nil {
+		return "", fmt.Errorf("invalid server port %q: %w", port, err)
 	}
 
 	if strings.HasPrefix(port, ":") {
@@ -25,4 +26,12 @@ func normalizeServerPort(port string) (string, error) {
 	}
 
 	return ":" + port, nil
+}
+
+func parseLogLevel(value string) (slog.Level, error) {
+	var level slog.Level
+	if err := level.UnmarshalText([]byte(value)); err != nil {
+		return 0, fmt.Errorf("invalid LOG_LEVEL %q: %w", value, err)
+	}
+	return level, nil
 }
