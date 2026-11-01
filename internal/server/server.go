@@ -19,12 +19,12 @@ func New() *Server {
 	return s
 }
 
-func (s *Server) routes(){
-	s.mux.HandleFunc("GET /healthz", func(w http.ResponseWriter, r *http.Request){
+func (s *Server) routes() {
+	s.mux.HandleFunc("GET /healthz", func(w http.ResponseWriter, r *http.Request) {
 		httpx.SendSuccess(w, map[string]string{"status": "ok"})
 	})
 }
 
-func (s *Server) Handler() *http.ServeMux{
+func (s *Server) Handler() *http.ServeMux {
 	return s.mux
 }
