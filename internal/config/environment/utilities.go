@@ -16,9 +16,17 @@ func envOrDefault(key, fallback string) string {
 	return fallback
 }
 
+func parsePort(key, value string) (string, error) {
+	if _, err := strconv.Atoi(value); err != nil {
+		return "", fmt.Errorf("invalid %s %q: %w", key, value, err)
+	}
+	return value, nil
+}
+
 func normalizeServerPort(port string) (string, error) {
-	if _, err := strconv.Atoi(strings.TrimPrefix(port, ":")); err != nil {
-		return "", fmt.Errorf("invalid server port %q: %w", port, err)
+	trimmed := strings.TrimPrefix(port, ":")
+	if _, err := parsePort("SERVER_PORT", trimmed); err != nil {
+		return "", err
 	}
 
 	if strings.HasPrefix(port, ":") {
