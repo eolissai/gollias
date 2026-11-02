@@ -4,6 +4,7 @@ import (
 	"net/http"
 
 	"github.com/eolissai/gollias/internal/httpx"
+	"github.com/eolissai/gollias/internal/middleware"
 )
 
 type Server struct {
@@ -25,6 +26,11 @@ func (s *Server) routes() {
 	})
 }
 
-func (s *Server) Handler() *http.ServeMux {
-	return s.mux
+func (s *Server) Handler() http.Handler {
+	return middleware.Chain(
+		s.mux,
+		middleware.RequestID,
+		middleware.Logger,
+		middleware.Recoverer,
+	)
 }
